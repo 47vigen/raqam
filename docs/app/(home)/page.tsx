@@ -44,7 +44,7 @@ const FEATURES = [
 // Measured min+brotli by `pnpm size`; bars are scaled against the 12 KB
 // full-bundle budget. Refresh both columns whenever size-limit output moves.
 const BUNDLE = [
-  { name: "raqam/core", size: "~2.23 KB", w: "19%" },
+  { name: "raqam/core", size: "~2.27 KB", w: "19%" },
   { name: "raqam/react", size: "~8.81 KB", w: "73%" },
   { name: "raqam (full)", size: "~9.06 KB", w: "76%" },
   { name: "raqam/locales/fa", size: "190 B", w: "4%" },

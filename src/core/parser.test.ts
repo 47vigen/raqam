@@ -310,3 +310,39 @@ describe("createParser — scientific notation", () => {
     expect(p.parse("1e3-").value).toBeNull();
   });
 });
+
+describe("createParser — unit labels containing dots", () => {
+  it.each([
+    ["pl-PL", "kilometer-per-hour"], // "km/godz."
+    ["ru-RU", "day"], // "дн."
+    ["uk-UA", "year"], // "р."
+    ["fr-FR", "month"], // "m."
+    ["th-TH", "kilogram"], // "กก."
+    ["th-TH", "kilometer-per-hour"], // "กม./ชม."
+  ])("round-trips %s %s", (locale, unit) => {
+    const opts = { locale, formatOptions: { style: "unit", unit } as Intl.NumberFormatOptions };
+    const f = createFormatter(opts);
+    const p = createParser(opts);
+    for (const n of [1, 2, 5, 12, 12.5, -3.5, 1234.5]) {
+      expect(p.parse(f.format(n))).toEqual({ value: n, isValid: true, isIntermediate: false });
+    }
+  });
+
+  it("parses a label the user has partly deleted", () => {
+    const p = createParser({
+      locale: "th-TH",
+      formatOptions: { style: "unit", unit: "kilometer-per-hour" },
+    });
+    expect(p.parse("12.5 กม./ชม").value).toBe(12.5);
+    expect(p.parse("12.5 กม.").value).toBe(12.5);
+  });
+
+  it("keeps the number's own dot and still rejects a malformed exponent", () => {
+    const p = createParser({
+      locale: "en-US",
+      formatOptions: { style: "unit", unit: "kilometer" },
+    });
+    expect(p.parse("12. km")).toMatchObject({ value: 12, isIntermediate: true });
+    expect(p.parse("1e.5").value).toBeNull();
+  });
+});
