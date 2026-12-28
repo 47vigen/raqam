@@ -1134,3 +1134,24 @@ describe("IME compositionEnd value processing", () => {
     expect(input.value).toBe("42 pts");
   });
 });
+
+describe("NumberField — unit labels containing dots", () => {
+  it.each([
+    ["pl-PL", "12,5", 12.5],
+    ["th-TH", "12", 12],
+  ])("commits a typed value on blur in %s", async (locale, typed, expected) => {
+    const onChange = vi.fn();
+    renderField({
+      locale,
+      formatOptions: { style: "unit", unit: "kilometer-per-hour" },
+      onChange,
+    });
+    const input = screen.getByTestId("input") as HTMLInputElement;
+    await userEvent.click(input);
+    await userEvent.keyboard(typed);
+    await userEvent.tab();
+    expect(onChange).toHaveBeenLastCalledWith(expected);
+    expect(onChange).not.toHaveBeenCalledWith(null);
+    expect(input.value).toContain(typed);
+  });
+});

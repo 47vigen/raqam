@@ -63,6 +63,7 @@ export function createParser(opts: ParserOptions = {}): Parser {
   // Percent fields hold the *fraction* (Intl multiplies by 100 on display), so
   // typed digits must be divided by 100: typing "50" means 50% i.e. value 0.5.
   const isPercent = opts.formatOptions?.style === "percent";
+  const isUnit = opts.formatOptions?.style === "unit";
 
   // Re-use the formatter to get locale info
   const fmt = createFormatter({
@@ -139,6 +140,15 @@ export function createParser(opts: ParserOptions = {}): Parser {
     // stray "." that the numeric validation would reject.
     if (currencySymbol) {
       s = s.split(currencySymbol).join("");
+    }
+
+    // 1c. Drop the dots of an abbreviated unit label (pl "km/godz.", ru "дн.",
+    // th "กม./ชม.") — the generic strip keeps "." and would leave "12.5." behind.
+    // Matched by shape rather than by the exact Intl label because the label
+    // varies with the plural form and is incomplete while the user edits it. A dot
+    // after "e" is left for the malformed-exponent guard below ("1e.5").
+    if (isUnit) {
+      s = s.replace(/((?!e)[\p{L}\p{M}])\./giu, "$1");
     }
 
     // 2. Accounting format: "(1,234.56)" or "($1,234.56)" → negative
